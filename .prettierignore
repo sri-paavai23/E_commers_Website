@@ -1,0 +1,11 @@
+.next/
+node_modules/
+out/
+build/
+coverage/
+playwright-report/
+test-results/
+package-lock.json
+next-env.d.ts
+AGENTS.md
+src/components/ui/
