@@ -1,66 +1,99 @@
-import type { Metadata } from "next";
-import { Suspense } from "react";
-import { CategoryGrid } from "@/components/shop/CategoryGrid";
-import { CategoryProductSections } from "@/components/shop/CategoryProductSections";
-import { FeaturedProductsStrip } from "@/components/shop/FeaturedProductsStrip";
-import { HeroSection } from "@/components/shop/HeroSection";
-import { HomeCatalogSkeleton } from "@/app/(shop)/loading";
-import {
-  getActiveCategories,
-  getActiveCategoriesWithProducts,
-  getFeaturedProducts,
-} from "@/lib/catalog";
-import { getPublicEnv } from "@/lib/public-env";
+import Image from "next/image";
+import Link from "next/link";
+import { ProductCard } from "@/components/ProductCard";
+import { getActiveCategories, getActiveProducts } from "@/lib/catalog";
+import { getPublicConfig } from "@/lib/env";
 
-const publicEnv = getPublicEnv();
+export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
-  title: `${publicEnv.NEXT_PUBLIC_SHOP_NAME} — Curated Everyday Essentials`,
-  description:
-    "Browse curated categories and products. Add items to your cart and place an order in moments without creating an account.",
-  openGraph: {
-    title: publicEnv.NEXT_PUBLIC_SHOP_NAME,
-    description:
-      "Browse curated categories and products with fast, account-free guest ordering.",
-    type: "website",
-  },
-};
-
-async function HomeCatalogContent() {
-  const [categories, featuredProducts, categoriesWithProducts] = await Promise.all([
+export default async function HomePage() {
+  const { shopName } = getPublicConfig();
+  const [categories, products] = await Promise.all([
     getActiveCategories(),
-    getFeaturedProducts(4),
-    getActiveCategoriesWithProducts(),
+    getActiveProducts(12),
   ]);
 
   return (
-    <div className="space-y-16">
-      <section id="categories" className="space-y-6">
-        <div className="flex flex-col gap-1">
-          <h2 className="font-heading text-2xl font-semibold text-foreground sm:text-3xl">
-            Shop by Category
-          </h2>
-          <p className="text-sm text-muted-foreground">
-            Explore collections curated by the shop.
+    <div className="mx-auto max-w-6xl space-y-12 px-4 py-8 sm:px-6 sm:py-12">
+      <section className="rounded-2xl bg-emerald-950 px-6 py-12 text-white sm:px-10 sm:py-16">
+        <div className="max-w-2xl space-y-4">
+          <h1 className="font-heading text-3xl font-bold tracking-tight sm:text-4xl">
+            {shopName}
+          </h1>
+          <p className="text-sm leading-relaxed text-emerald-100 sm:text-base">
+            Browse curated everyday essentials. Add items to your cart and place an
+            order in seconds — no login or online payment needed.
           </p>
+          <a
+            href="#categories"
+            className="inline-block rounded-lg bg-white px-5 py-2.5 text-sm font-semibold text-emerald-950 hover:bg-emerald-50"
+          >
+            Shop Categories
+          </a>
         </div>
-        <CategoryGrid categories={categories} />
       </section>
 
-      <FeaturedProductsStrip products={featuredProducts} />
+      <section id="categories" className="space-y-4">
+        <h2 className="font-heading text-2xl font-bold text-zinc-900">Categories</h2>
 
-      <CategoryProductSections categories={categoriesWithProducts} />
-    </div>
-  );
-}
+        {categories.length === 0 ? (
+          <p className="rounded-xl border border-dashed border-zinc-300 bg-white p-8 text-center text-sm text-zinc-500">
+            No categories yet. Add categories from the admin panel.
+          </p>
+        ) : (
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {categories.map((category) => (
+              <Link
+                key={category.id}
+                href={`/category/${category.slug}`}
+                className="group overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-xs hover:border-emerald-600"
+              >
+                <div className="relative aspect-4/3 w-full bg-zinc-100">
+                  {category.image_url ? (
+                    <Image
+                      src={category.image_url}
+                      alt={category.name}
+                      fill
+                      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+                      className="object-cover"
+                    />
+                  ) : (
+                    <div className="flex h-full items-center justify-center text-xs text-zinc-400">
+                      No image
+                    </div>
+                  )}
+                </div>
+                <div className="p-4">
+                  <h3 className="font-heading font-semibold text-zinc-900 group-hover:text-emerald-700">
+                    {category.name}
+                  </h3>
+                  {category.description ? (
+                    <p className="mt-1 line-clamp-2 text-xs text-zinc-500">
+                      {category.description}
+                    </p>
+                  ) : null}
+                </div>
+              </Link>
+            ))}
+          </div>
+        )}
+      </section>
 
-export default function ShopHomePage() {
-  return (
-    <div className="mx-auto max-w-7xl space-y-14 px-4 py-10 sm:px-6 lg:px-8 lg:py-12">
-      <HeroSection shopName={publicEnv.NEXT_PUBLIC_SHOP_NAME} />
-      <Suspense fallback={<HomeCatalogSkeleton />}>
-        <HomeCatalogContent />
-      </Suspense>
+      <section className="space-y-4">
+        <h2 className="font-heading text-2xl font-bold text-zinc-900">Products</h2>
+
+        {products.length === 0 ? (
+          <p className="rounded-xl border border-dashed border-zinc-300 bg-white p-8 text-center text-sm text-zinc-500">
+            No products available right now.
+          </p>
+        ) : (
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {products.map((product) => (
+              <ProductCard key={product.id} product={product} />
+            ))}
+          </div>
+        )}
+      </section>
     </div>
   );
 }

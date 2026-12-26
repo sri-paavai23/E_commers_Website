@@ -1,21 +1,18 @@
 import type { ReactNode } from "react";
-import { CartDrawer } from "@/components/shop/CartDrawer";
-import { Footer } from "@/components/shop/Footer";
-import { Navbar } from "@/components/shop/Navbar";
+import { Footer } from "@/components/Footer";
+import { Navbar } from "@/components/Navbar";
+import { getPublicConfig } from "@/lib/env";
 
-interface ShopLayoutProps {
-  children: ReactNode;
-}
+export default function ShopLayout({ children }: { children: ReactNode }) {
+  const { shopName } = getPublicConfig();
 
-export default function ShopLayout({ children }: ShopLayoutProps) {
   return (
     <div className="flex min-h-screen flex-col">
-      <Navbar />
+      <Navbar shopName={shopName} />
       <main id="main-content" className="flex-1">
         {children}
       </main>
-      <Footer />
-      <CartDrawer />
+      <Footer shopName={shopName} />
     </div>
   );
 }

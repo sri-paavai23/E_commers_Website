@@ -1,47 +1,64 @@
+import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
-import { ADMIN_COOKIE_NAME, verifyAdminToken } from "@/lib/auth/session";
+import type { Database } from "@/types/database";
 
-const PUBLIC_ADMIN_PATHS = new Set(["/admin/login", "/api/admin/auth/login"]);
+export async function proxy(request: NextRequest) {
+  let response = NextResponse.next({ request });
 
-export async function proxy(request: NextRequest): Promise<NextResponse> {
-  const { pathname, search } = request.nextUrl;
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
+  const publishableKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY?.trim();
 
-  const token = request.cookies.get(ADMIN_COOKIE_NAME)?.value;
-  const session = token ? await verifyAdminToken(token) : null;
+  if (!url || !publishableKey) {
+    if (request.nextUrl.pathname !== "/admin/login") {
+      return NextResponse.redirect(new URL("/admin/login", request.url));
+    }
+    return response;
+  }
 
-  if (pathname === "/admin/login" && session) {
+  const supabase = createServerClient<Database>(url, publishableKey, {
+    cookies: {
+      getAll() {
+        return request.cookies.getAll();
+      },
+      setAll(cookiesToSet) {
+        for (const { name, value } of cookiesToSet) {
+          request.cookies.set(name, value);
+        }
+        response = NextResponse.next({ request });
+        for (const { name, value, options } of cookiesToSet) {
+          response.cookies.set(name, value, options);
+        }
+      },
+    },
+  });
+
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  let isAdmin = false;
+  if (user) {
+    const { data: adminRow } = await supabase
+      .from("admins")
+      .select("user_id")
+      .eq("user_id", user.id)
+      .maybeSingle();
+    isAdmin = Boolean(adminRow);
+  }
+
+  const isLoginPage = request.nextUrl.pathname === "/admin/login";
+
+  if (isLoginPage && isAdmin) {
     return NextResponse.redirect(new URL("/admin", request.url));
   }
 
-  if (PUBLIC_ADMIN_PATHS.has(pathname)) {
-    return NextResponse.next();
+  if (!isLoginPage && !isAdmin) {
+    return NextResponse.redirect(new URL("/admin/login", request.url));
   }
 
-  if (!session) {
-    if (pathname.startsWith("/api/admin")) {
-      return NextResponse.json(
-        {
-          ok: false,
-          error: {
-            code: "UNAUTHORIZED",
-            message: "Authentication required",
-          },
-        },
-        { status: 401 }
-      );
-    }
-
-    const loginUrl = new URL("/admin/login", request.url);
-    const nextPath = `${pathname}${search}`;
-    if (nextPath && nextPath !== "/admin") {
-      loginUrl.searchParams.set("next", nextPath);
-    }
-    return NextResponse.redirect(loginUrl);
-  }
-
-  return NextResponse.next();
+  return response;
 }
 
 export const config = {
-  matcher: ["/admin/:path*", "/api/admin/:path*"],
+  matcher: ["/admin/:path*"],
 };

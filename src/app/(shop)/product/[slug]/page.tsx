@@ -1,144 +1,107 @@
-import type { Metadata } from "next";
-import { Suspense } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ChevronRight } from "lucide-react";
-import { ProductPageSkeleton } from "@/app/(shop)/product/[slug]/loading";
-import { ProductCard } from "@/components/shop/ProductCard";
-import { ProductDetailView } from "@/components/shop/ProductDetailView";
-import { getProductBySlugWithRelated } from "@/lib/catalog";
-import { getPublicEnv } from "@/lib/public-env";
+import { ProductCard } from "@/components/ProductCard";
+import { ProductPurchaseBox } from "@/components/ProductPurchaseBox";
+import { getProductBySlug } from "@/lib/catalog";
+import { formatPrice } from "@/lib/format";
 
-interface ProductPageProps {
-  params: Promise<{ slug: string }>;
-}
+export const dynamic = "force-dynamic";
 
-export async function generateMetadata({
+export default async function ProductDetailPage({
   params,
-}: ProductPageProps): Promise<Metadata> {
+}: {
+  params: Promise<{ slug: string }>;
+}) {
   const { slug } = await params;
-  const data = await getProductBySlugWithRelated(slug);
-  const { NEXT_PUBLIC_SHOP_NAME } = getPublicEnv();
-
-  if (!data) {
-    return {
-      title: "Product Not Found",
-      description: `Browse curated products at ${NEXT_PUBLIC_SHOP_NAME}.`,
-    };
-  }
-
-  const { product } = data;
-  const primaryImage = product.images[0]?.url;
-
-  return {
-    title: product.name,
-    description: product.description.slice(0, 160),
-    openGraph: {
-      title: `${product.name} | ${NEXT_PUBLIC_SHOP_NAME}`,
-      description: product.description.slice(0, 160),
-      ...(primaryImage ? { images: [{ url: primaryImage }] } : {}),
-    },
-  };
-}
-
-async function ProductPageContent({ params }: { params: Promise<{ slug: string }> }) {
-  const { slug } = await params;
-  const data = await getProductBySlugWithRelated(slug);
+  const data = await getProductBySlug(slug);
 
   if (!data) {
     notFound();
   }
 
-  const { product, category, relatedProducts } = data;
-  const { NEXT_PUBLIC_SITE_URL, NEXT_PUBLIC_CURRENCY_CODE } = getPublicEnv();
-  const baseUrl = NEXT_PUBLIC_SITE_URL.replace(/\/+$/, "");
-  const effectivePrice =
-    product.offerPrice !== null && product.offerPrice < product.price
-      ? product.offerPrice
-      : product.price;
-
-  const productJsonLd = {
-    "@context": "https://schema.org",
-    "@type": "Product",
-    name: product.name,
-    description: product.description,
-    sku: product.slug,
-    category: category.name,
-    image: product.images.map((img) => img.url),
-    url: `${baseUrl}/product/${product.slug}`,
-    offers: {
-      "@type": "Offer",
-      url: `${baseUrl}/product/${product.slug}`,
-      priceCurrency: NEXT_PUBLIC_CURRENCY_CODE,
-      price: effectivePrice.toFixed(2),
-      availability: product.inStock
-        ? "https://schema.org/InStock"
-        : "https://schema.org/OutOfStock",
-    },
-  };
+  const { product, category, related } = data;
 
   return (
-    <div className="mx-auto max-w-7xl space-y-14 px-4 py-8 sm:px-6 lg:px-8 lg:py-12">
-      <script type="application/ld+json">
-        {JSON.stringify(productJsonLd).replace(/</g, "\\u003c")}
-      </script>
-      <nav
-        aria-label="Breadcrumb"
-        className="flex flex-wrap items-center gap-1.5 text-sm text-muted-foreground"
-      >
-        <Link
-          href="/"
-          className="rounded-sm transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-        >
-          Home
-        </Link>
-        <ChevronRight className="size-3.5" aria-hidden="true" />
-        <Link
-          href={`/category/${category.slug}`}
-          className="rounded-sm transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-        >
-          {category.name}
-        </Link>
-        <ChevronRight className="size-3.5" aria-hidden="true" />
-        <span className="truncate font-medium text-foreground">{product.name}</span>
-      </nav>
-
-      <ProductDetailView product={product} category={category} />
-
-      {relatedProducts.length > 0 && (
-        <section className="space-y-6 border-t border-border/80 pt-10">
-          <div className="flex items-end justify-between gap-4">
-            <div>
-              <h2 className="font-heading text-2xl font-semibold text-foreground">
-                More in {category.name}
-              </h2>
-              <p className="text-sm text-muted-foreground">
-                Related items from the same collection.
-              </p>
+    <div className="mx-auto max-w-6xl space-y-12 px-4 py-8 sm:px-6 sm:py-10">
+      <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
+        <div className="relative aspect-square w-full overflow-hidden rounded-2xl border border-zinc-200 bg-zinc-100">
+          {product.image_url ? (
+            <Image
+              src={product.image_url}
+              alt={product.name}
+              fill
+              sizes="(max-width: 768px) 100vw, 50vw"
+              className="object-cover"
+              priority
+            />
+          ) : (
+            <div className="flex h-full items-center justify-center text-sm text-zinc-400">
+              No image
             </div>
+          )}
+        </div>
+
+        <div className="flex flex-col justify-center space-y-5">
+          {category ? (
             <Link
               href={`/category/${category.slug}`}
-              className="text-sm font-medium text-primary hover:underline"
+              className="text-sm font-medium text-emerald-700 hover:underline"
             >
-              View all
+              {category.name}
             </Link>
+          ) : null}
+
+          <h1 className="font-heading text-3xl font-bold text-zinc-900">
+            {product.name}
+          </h1>
+
+          <div className="flex items-center gap-3">
+            <p className="text-2xl font-bold text-zinc-900">
+              {formatPrice(Number(product.price))}
+            </p>
+            <span
+              className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${
+                product.in_stock
+                  ? "bg-emerald-100 text-emerald-800"
+                  : "bg-zinc-200 text-zinc-600"
+              }`}
+            >
+              {product.in_stock ? "In Stock" : "Out of Stock"}
+            </span>
           </div>
 
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {relatedProducts.map((related, index) => (
-              <ProductCard key={related.id} product={related} index={index} />
+          {product.description ? (
+            <p className="leading-relaxed whitespace-pre-line text-zinc-600">
+              {product.description}
+            </p>
+          ) : null}
+
+          <ProductPurchaseBox
+            product={{
+              id: product.id,
+              slug: product.slug,
+              name: product.name,
+              price: Number(product.price),
+              imageUrl: product.image_url,
+              inStock: product.in_stock,
+            }}
+          />
+        </div>
+      </div>
+
+      {related.length > 0 ? (
+        <section className="space-y-4 border-t border-zinc-200 pt-8">
+          <h2 className="font-heading text-xl font-bold text-zinc-900">
+            Related Products
+          </h2>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {related.map((item) => (
+              <ProductCard key={item.id} product={item} />
             ))}
           </div>
         </section>
-      )}
+      ) : null}
     </div>
-  );
-}
-
-export default function ProductPage({ params }: ProductPageProps) {
-  return (
-    <Suspense fallback={<ProductPageSkeleton />}>
-      <ProductPageContent params={params} />
-    </Suspense>
   );
 }
