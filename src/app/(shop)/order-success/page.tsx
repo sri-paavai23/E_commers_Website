@@ -18,28 +18,33 @@ function OrderSuccessDetails() {
   }, [clearCart]);
 
   return (
-    <div className="space-y-4 rounded-2xl border border-zinc-200 bg-white p-8 shadow-xs">
-      <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-emerald-100 text-lg font-bold text-emerald-700">
+    <div className="space-y-4 rounded-3xl border border-stone-200/90 bg-white p-8 shadow-[0_6px_28px_-8px_rgba(6,78,59,0.14)] sm:p-10">
+      <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-emerald-100 text-xl font-bold text-emerald-800">
         &#10003;
       </div>
-      <h1 className="font-heading text-2xl font-bold text-zinc-900">Order placed</h1>
+      <h1 className="font-heading text-2xl font-bold tracking-tight text-zinc-950 sm:text-3xl">
+        Order placed
+      </h1>
       {orderNumber ? (
-        <p className="font-mono text-sm font-semibold text-emerald-700">
+        <p className="inline-block rounded-full bg-emerald-50 px-3.5 py-1 font-mono text-sm font-semibold text-emerald-800">
           Order #{orderNumber}
         </p>
       ) : null}
       {totalAmount !== null && !Number.isNaN(totalAmount) ? (
-        <p className="text-sm text-zinc-600">
-          Total: <span className="font-semibold">{formatPrice(totalAmount)}</span>
+        <p className="text-sm text-stone-600">
+          Total:{" "}
+          <span className="font-semibold text-zinc-950">
+            {formatPrice(totalAmount)}
+          </span>
         </p>
       ) : null}
-      <p className="text-sm text-zinc-600">
+      <p className="text-sm leading-relaxed text-stone-600">
         Thank you for shopping with us. We have received your order and will contact you
         soon to confirm delivery.
       </p>
       <Link
         href="/"
-        className="mt-4 inline-block rounded-lg bg-emerald-700 px-5 py-2.5 text-sm font-medium text-white hover:bg-emerald-800"
+        className="mt-4 inline-block rounded-xl bg-emerald-900 px-6 py-2.5 text-sm font-semibold text-white shadow-xs transition-all hover:bg-emerald-950 active:scale-[0.98]"
       >
         Continue Shopping
       </Link>
@@ -52,7 +57,7 @@ export default function OrderSuccessPage() {
     <div className="mx-auto max-w-xl px-4 py-16 text-center">
       <Suspense
         fallback={
-          <div className="rounded-2xl border border-zinc-200 bg-white p-8 text-sm text-zinc-500">
+          <div className="rounded-3xl border border-stone-200/90 bg-white p-8 text-sm text-stone-500">
             Loading order confirmation...
           </div>
         }

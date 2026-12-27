@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useCart } from "@/components/CartProvider";
+import { ImagePlaceholder } from "@/components/ImagePlaceholder";
 import { formatPrice } from "@/lib/format";
 
 export default function CartPage() {
@@ -11,7 +12,7 @@ export default function CartPage() {
 
   if (!isReady) {
     return (
-      <div className="mx-auto max-w-4xl px-4 py-10 text-sm text-zinc-500">
+      <div className="mx-auto max-w-4xl px-4 py-10 text-sm text-stone-500">
         Loading cart...
       </div>
     );
@@ -19,44 +20,48 @@ export default function CartPage() {
 
   if (items.length === 0) {
     return (
-      <div className="mx-auto max-w-4xl px-4 py-16 text-center">
-        <h1 className="font-heading text-2xl font-bold text-zinc-900">
-          Your cart is empty
-        </h1>
-        <p className="mt-2 text-sm text-zinc-500">
-          Add some products from the shop before placing an order.
-        </p>
-        <Link
-          href="/"
-          className="mt-6 inline-block rounded-lg bg-emerald-700 px-5 py-2.5 text-sm font-medium text-white hover:bg-emerald-800"
-        >
-          Browse Shop
-        </Link>
+      <div className="mx-auto max-w-xl px-4 py-16 text-center">
+        <div className="rounded-3xl border border-stone-200/90 bg-white p-10 shadow-xs">
+          <h1 className="font-heading text-2xl font-bold text-zinc-950">
+            Your cart is empty
+          </h1>
+          <p className="mt-2 text-sm text-stone-500">
+            Add some products from the shop before placing an order.
+          </p>
+          <Link
+            href="/"
+            className="mt-6 inline-block rounded-xl bg-emerald-900 px-6 py-2.5 text-sm font-semibold text-white shadow-xs transition-all hover:bg-emerald-950 active:scale-[0.98]"
+          >
+            Browse Categories
+          </Link>
+        </div>
       </div>
     );
   }
 
   return (
     <div className="mx-auto max-w-4xl space-y-6 px-4 py-8 sm:px-6">
-      <div className="flex items-center justify-between">
-        <h1 className="font-heading text-2xl font-bold text-zinc-900">Shopping Cart</h1>
+      <div className="flex items-center justify-between border-b border-stone-200/80 pb-4">
+        <h1 className="font-heading text-2xl font-bold tracking-tight text-zinc-950">
+          Shopping Cart
+        </h1>
         <button
           type="button"
           onClick={clearCart}
-          className="text-sm text-zinc-500 hover:text-red-600"
+          className="text-xs font-medium text-stone-500 transition-colors hover:text-red-600"
         >
           Clear Cart
         </button>
       </div>
 
-      <div className="divide-y divide-zinc-200 rounded-xl border border-zinc-200 bg-white">
+      <div className="divide-y divide-stone-200/80 overflow-hidden rounded-2xl border border-stone-200/90 bg-white shadow-xs">
         {items.map((item) => (
           <div
             key={item.productId}
-            className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between"
+            className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5"
           >
             <div className="flex items-center gap-4">
-              <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-lg bg-zinc-100">
+              <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-xl border border-stone-200/70 bg-stone-100">
                 {item.imageUrl ? (
                   <Image
                     src={item.imageUrl}
@@ -65,25 +70,29 @@ export default function CartPage() {
                     sizes="64px"
                     className="object-cover"
                   />
-                ) : null}
+                ) : (
+                  <ImagePlaceholder compact />
+                )}
               </div>
               <div>
                 <Link
                   href={`/product/${item.slug}`}
-                  className="font-medium text-zinc-900 hover:text-emerald-700"
+                  className="font-medium text-zinc-900 transition-colors hover:text-emerald-900"
                 >
                   {item.name}
                 </Link>
-                <p className="text-sm text-zinc-500">{formatPrice(item.price)} each</p>
+                <p className="text-xs text-stone-500 sm:text-sm">
+                  {formatPrice(item.price)} each
+                </p>
               </div>
             </div>
 
             <div className="flex items-center justify-between gap-4 sm:justify-end">
-              <div className="inline-flex items-center rounded-lg border border-zinc-300">
+              <div className="inline-flex items-center rounded-xl border border-stone-300 bg-stone-50/70">
                 <button
                   type="button"
                   onClick={() => updateQuantity(item.productId, item.quantity - 1)}
-                  className="px-2.5 py-1 text-sm font-medium"
+                  className="px-3 py-1.5 text-sm font-medium transition-colors hover:text-emerald-900"
                   aria-label="Decrease quantity"
                 >
                   -
@@ -94,21 +103,21 @@ export default function CartPage() {
                 <button
                   type="button"
                   onClick={() => updateQuantity(item.productId, item.quantity + 1)}
-                  className="px-2.5 py-1 text-sm font-medium"
+                  className="px-3 py-1.5 text-sm font-medium transition-colors hover:text-emerald-900"
                   aria-label="Increase quantity"
                 >
                   +
                 </button>
               </div>
 
-              <p className="min-w-20 text-right font-semibold text-zinc-900">
+              <p className="min-w-20 text-right font-semibold text-zinc-950">
                 {formatPrice(item.price * item.quantity)}
               </p>
 
               <button
                 type="button"
                 onClick={() => removeItem(item.productId)}
-                className="text-xs font-medium text-red-600 hover:underline"
+                className="text-xs font-medium text-red-600 transition-colors hover:text-red-700 hover:underline"
               >
                 Remove
               </button>
@@ -117,14 +126,18 @@ export default function CartPage() {
         ))}
       </div>
 
-      <div className="flex flex-col items-stretch justify-between gap-4 rounded-xl border border-zinc-200 bg-white p-5 sm:flex-row sm:items-center">
+      <div className="flex flex-col items-stretch justify-between gap-4 rounded-2xl border border-stone-200/90 bg-white p-5 shadow-xs sm:flex-row sm:items-center sm:p-6">
         <div>
-          <p className="text-sm text-zinc-500">Estimated Total</p>
-          <p className="text-2xl font-bold text-zinc-900">{formatPrice(totalAmount)}</p>
+          <p className="text-xs font-medium tracking-wider text-stone-500 uppercase">
+            Estimated Total
+          </p>
+          <p className="font-heading text-2xl font-bold text-zinc-950">
+            {formatPrice(totalAmount)}
+          </p>
         </div>
         <Link
           href="/checkout"
-          className="rounded-lg bg-emerald-700 px-6 py-3 text-center text-sm font-semibold text-white hover:bg-emerald-800"
+          className="rounded-xl bg-emerald-900 px-6 py-3 text-center text-sm font-semibold text-white shadow-xs transition-all hover:bg-emerald-950 active:scale-[0.98]"
         >
           Proceed to Checkout
         </Link>

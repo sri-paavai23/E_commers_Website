@@ -33,7 +33,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       className={`${plusJakartaSans.variable} ${spaceGrotesk.variable} h-full`}
     >
-      <body className="flex min-h-full flex-col bg-stone-50 text-zinc-900 antialiased">
+      <body className="flex min-h-full flex-col bg-[#faf8f5] text-zinc-900 antialiased selection:bg-emerald-900 selection:text-white">
         <CartProvider>{children}</CartProvider>
       </body>
     </html>

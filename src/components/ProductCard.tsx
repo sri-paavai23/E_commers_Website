@@ -14,13 +14,13 @@ export function ProductCard({
 }) {
   return (
     <article
-      className={`group flex flex-col overflow-hidden rounded-2xl border border-zinc-200/80 bg-white shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-emerald-600/30 hover:shadow-md ${
+      className={`group flex flex-col overflow-hidden rounded-2xl border border-stone-200/90 bg-white shadow-[0_2px_10px_-3px_rgba(24,24,27,0.06)] transition-all duration-200 hover:-translate-y-0.5 hover:border-emerald-800/30 hover:shadow-[0_12px_28px_-10px_rgba(6,78,59,0.16)] ${
         compact ? "w-44 shrink-0 snap-start sm:w-48" : ""
       }`}
     >
       <Link
         href={`/product/${product.slug}`}
-        className="relative aspect-square w-full overflow-hidden bg-zinc-100"
+        className="relative aspect-square w-full overflow-hidden bg-stone-100"
       >
         {product.image_url ? (
           <Image
@@ -32,7 +32,7 @@ export function ProductCard({
                 ? "192px"
                 : "(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
             }
-            className="object-cover transition-transform duration-300 group-hover:scale-105"
+            className="object-cover transition-transform duration-300 ease-out group-hover:scale-105"
           />
         ) : (
           <ImagePlaceholder compact={compact} />
@@ -47,8 +47,8 @@ export function ProductCard({
         <div className="space-y-1.5">
           <Link
             href={`/product/${product.slug}`}
-            className={`line-clamp-2 font-medium text-zinc-900 transition-colors hover:text-emerald-700 ${
-              compact ? "text-xs sm:text-sm" : "text-sm sm:text-base"
+            className={`line-clamp-2 font-medium text-zinc-900 transition-colors hover:text-emerald-900 ${
+              compact ? "text-xs sm:text-sm" : "text-sm sm:text-[15px]"
             }`}
           >
             {product.name}
@@ -56,19 +56,25 @@ export function ProductCard({
 
           <div className="flex flex-wrap items-center justify-between gap-1.5">
             <p
-              className={`font-semibold text-zinc-900 ${
+              className={`font-semibold tracking-tight text-zinc-950 ${
                 compact ? "text-sm" : "text-base"
               }`}
             >
               {formatPrice(Number(product.price))}
             </p>
             <span
-              className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${
+              className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium ${
                 product.in_stock
-                  ? "bg-emerald-50 text-emerald-700"
-                  : "bg-zinc-100 text-zinc-500"
+                  ? "bg-emerald-50 text-emerald-800"
+                  : "bg-stone-100 text-stone-500"
               }`}
             >
+              <span
+                aria-hidden="true"
+                className={`h-1.5 w-1.5 rounded-full ${
+                  product.in_stock ? "bg-emerald-600" : "bg-stone-400"
+                }`}
+              />
               {product.in_stock ? "In Stock" : "Out of Stock"}
             </span>
           </div>
