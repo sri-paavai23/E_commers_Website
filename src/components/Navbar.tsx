@@ -59,13 +59,6 @@ export function Navbar({ shopName }: { shopName: string }) {
               {isReady ? itemCount : 0}
             </span>
           </Link>
-
-          <Link
-            href="/admin"
-            className="rounded-full px-3 py-1.5 text-xs font-medium text-stone-500 transition-colors hover:bg-stone-100 hover:text-zinc-900"
-          >
-            Admin
-          </Link>
         </nav>
       </div>
     </header>

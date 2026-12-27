@@ -16,9 +16,6 @@ export function Footer({ shopName }: { shopName: string }) {
           <Link href="/cart" className="transition-colors hover:text-emerald-900">
             Cart
           </Link>
-          <Link href="/admin" className="transition-colors hover:text-emerald-900">
-            Admin
-          </Link>
         </div>
       </div>
     </footer>
