@@ -18,12 +18,15 @@ export default async function CategoryPage({
   }
 
   return (
-    <div className="mx-auto max-w-6xl space-y-6 px-4 py-8 sm:px-6 sm:py-10">
-      <div className="space-y-2 border-b border-zinc-200 pb-6">
-        <Link href="/" className="text-sm text-emerald-700 hover:underline">
-          &larr; Back to shop
+    <div className="mx-auto max-w-6xl space-y-6 px-4 py-6 sm:px-6 sm:py-10">
+      <div className="space-y-2 border-b border-zinc-200 pb-5">
+        <Link
+          href="/"
+          className="inline-block text-sm font-medium text-emerald-700 transition-colors hover:text-emerald-800 hover:underline"
+        >
+          &larr; Back to categories
         </Link>
-        <h1 className="font-heading text-3xl font-bold text-zinc-900">
+        <h1 className="font-heading text-2xl font-bold text-zinc-900 sm:text-3xl">
           {data.category.name}
         </h1>
         {data.category.description ? (
@@ -32,11 +35,13 @@ export default async function CategoryPage({
       </div>
 
       {data.products.length === 0 ? (
-        <p className="rounded-xl border border-dashed border-zinc-300 bg-white p-8 text-center text-sm text-zinc-500">
-          No products in this category yet.
-        </p>
+        <div className="rounded-2xl border border-dashed border-zinc-300 bg-white px-6 py-12 text-center shadow-2xs">
+          <p className="text-sm font-medium text-zinc-600">
+            No products in this category
+          </p>
+        </div>
       ) : (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-3 sm:gap-5 lg:grid-cols-4">
           {data.products.map((product) => (
             <ProductCard key={product.id} product={product} />
           ))}

@@ -47,10 +47,10 @@ export function AddToCartButton({
       type="button"
       disabled={!product.inStock}
       onClick={handleAdd}
-      className={`rounded-lg px-4 py-2.5 text-sm font-medium transition-colors ${
+      className={`rounded-xl px-4 py-2.5 text-sm font-medium transition-all duration-150 ${
         product.inStock
-          ? "bg-emerald-700 text-white hover:bg-emerald-800 active:bg-emerald-900"
-          : "cursor-not-allowed bg-zinc-200 text-zinc-500"
+          ? "bg-emerald-700 text-white shadow-2xs hover:bg-emerald-800 active:scale-[0.98] active:bg-emerald-900"
+          : "cursor-not-allowed bg-zinc-100 text-zinc-400"
       } ${className}`}
     >
       {!product.inStock ? "Out of Stock" : added ? "Added to Cart" : "Add to Cart"}

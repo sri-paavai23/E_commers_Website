@@ -68,6 +68,8 @@ async function removeStorageFile(path: string): Promise<void> {
 
 function revalidateCatalogPages(): void {
   revalidatePath("/");
+  revalidatePath("/category/[slug]", "page");
+  revalidatePath("/product/[slug]", "page");
   revalidatePath("/admin");
   revalidatePath("/admin/categories");
   revalidatePath("/admin/products");

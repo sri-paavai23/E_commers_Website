@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { ImagePlaceholder } from "@/components/ImagePlaceholder";
 import { ProductCard } from "@/components/ProductCard";
 import { ProductPurchaseBox } from "@/components/ProductPurchaseBox";
 import { getProductBySlug } from "@/lib/catalog";
@@ -23,9 +24,9 @@ export default async function ProductDetailPage({
   const { product, category, related } = data;
 
   return (
-    <div className="mx-auto max-w-6xl space-y-12 px-4 py-8 sm:px-6 sm:py-10">
+    <div className="mx-auto max-w-6xl space-y-12 px-4 py-6 sm:px-6 sm:py-10">
       <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
-        <div className="relative aspect-square w-full overflow-hidden rounded-2xl border border-zinc-200 bg-zinc-100">
+        <div className="relative aspect-square w-full overflow-hidden rounded-2xl border border-zinc-200/80 bg-zinc-100 shadow-xs">
           {product.image_url ? (
             <Image
               src={product.image_url}
@@ -36,9 +37,7 @@ export default async function ProductDetailPage({
               priority
             />
           ) : (
-            <div className="flex h-full items-center justify-center text-sm text-zinc-400">
-              No image
-            </div>
+            <ImagePlaceholder />
           )}
         </div>
 
@@ -48,11 +47,11 @@ export default async function ProductDetailPage({
               href={`/category/${category.slug}`}
               className="text-sm font-medium text-emerald-700 hover:underline"
             >
-              {category.name}
+              &larr; {category.name}
             </Link>
           ) : null}
 
-          <h1 className="font-heading text-3xl font-bold text-zinc-900">
+          <h1 className="font-heading text-2xl font-bold text-zinc-900 sm:text-3xl">
             {product.name}
           </h1>
 
@@ -95,7 +94,7 @@ export default async function ProductDetailPage({
           <h2 className="font-heading text-xl font-bold text-zinc-900">
             Related Products
           </h2>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-3 sm:gap-5 lg:grid-cols-4">
             {related.map((item) => (
               <ProductCard key={item.id} product={item} />
             ))}

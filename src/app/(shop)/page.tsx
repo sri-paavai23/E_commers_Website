@@ -1,77 +1,56 @@
 import Image from "next/image";
 import Link from "next/link";
+import { ImagePlaceholder } from "@/components/ImagePlaceholder";
 import { ProductCard } from "@/components/ProductCard";
 import { getActiveCategories, getActiveProducts } from "@/lib/catalog";
-import { getPublicConfig } from "@/lib/env";
 
 export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
-  const { shopName } = getPublicConfig();
-  const [categories, products] = await Promise.all([
+  const [categories, recentProducts] = await Promise.all([
     getActiveCategories(),
-    getActiveProducts(12),
+    getActiveProducts(8),
   ]);
 
   return (
-    <div className="mx-auto max-w-6xl space-y-12 px-4 py-8 sm:px-6 sm:py-12">
-      <section className="rounded-2xl bg-emerald-950 px-6 py-12 text-white sm:px-10 sm:py-16">
-        <div className="max-w-2xl space-y-4">
-          <h1 className="font-heading text-3xl font-bold tracking-tight sm:text-4xl">
-            {shopName}
-          </h1>
-          <p className="text-sm leading-relaxed text-emerald-100 sm:text-base">
-            Browse curated everyday essentials. Add items to your cart and place an
-            order in seconds — no login or online payment needed.
-          </p>
-          <a
-            href="#categories"
-            className="inline-block rounded-lg bg-white px-5 py-2.5 text-sm font-semibold text-emerald-950 hover:bg-emerald-50"
-          >
-            Shop Categories
-          </a>
-        </div>
-      </section>
-
-      <section id="categories" className="space-y-4">
-        <h2 className="font-heading text-2xl font-bold text-zinc-900">Categories</h2>
+    <div className="mx-auto max-w-6xl space-y-12 px-4 py-6 sm:px-6 sm:py-10">
+      <section aria-labelledby="categories-heading" className="space-y-4">
+        <h1
+          id="categories-heading"
+          className="font-heading text-xl font-bold tracking-tight text-zinc-900 sm:text-2xl"
+        >
+          Categories
+        </h1>
 
         {categories.length === 0 ? (
-          <p className="rounded-xl border border-dashed border-zinc-300 bg-white p-8 text-center text-sm text-zinc-500">
-            No categories yet. Add categories from the admin panel.
-          </p>
+          <div className="rounded-2xl border border-dashed border-zinc-300 bg-white px-6 py-12 text-center shadow-2xs">
+            <p className="text-sm font-medium text-zinc-600">No categories yet</p>
+          </div>
         ) : (
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-3 sm:gap-5 md:grid-cols-4 lg:grid-cols-5">
             {categories.map((category) => (
               <Link
                 key={category.id}
                 href={`/category/${category.slug}`}
-                className="group overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-xs hover:border-emerald-600"
+                className="group overflow-hidden rounded-2xl border border-zinc-200/80 bg-white shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-emerald-600/40 hover:shadow-md active:scale-[0.98]"
               >
-                <div className="relative aspect-4/3 w-full bg-zinc-100">
+                <div className="relative aspect-square w-full overflow-hidden bg-zinc-100">
                   {category.image_url ? (
                     <Image
                       src={category.image_url}
                       alt={category.name}
                       fill
-                      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-                      className="object-cover"
+                      sizes="(max-width: 640px) 50vw, (max-width: 1024px) 25vw, 20vw"
+                      className="object-cover transition-transform duration-300 group-hover:scale-105"
                     />
                   ) : (
-                    <div className="flex h-full items-center justify-center text-xs text-zinc-400">
-                      No image
-                    </div>
+                    <ImagePlaceholder />
                   )}
                 </div>
-                <div className="p-4">
-                  <h3 className="font-heading font-semibold text-zinc-900 group-hover:text-emerald-700">
+                <div className="p-3 sm:p-3.5">
+                  <h2 className="line-clamp-1 font-heading text-sm font-semibold text-zinc-900 transition-colors group-hover:text-emerald-700 sm:text-base">
                     {category.name}
-                  </h3>
-                  {category.description ? (
-                    <p className="mt-1 line-clamp-2 text-xs text-zinc-500">
-                      {category.description}
-                    </p>
-                  ) : null}
+                  </h2>
                 </div>
               </Link>
             ))}
@@ -79,17 +58,22 @@ export default async function HomePage() {
         )}
       </section>
 
-      <section className="space-y-4">
-        <h2 className="font-heading text-2xl font-bold text-zinc-900">Products</h2>
+      <section aria-labelledby="recent-heading" className="space-y-4">
+        <h2
+          id="recent-heading"
+          className="font-heading text-lg font-bold tracking-tight text-zinc-900 sm:text-xl"
+        >
+          Recently added
+        </h2>
 
-        {products.length === 0 ? (
-          <p className="rounded-xl border border-dashed border-zinc-300 bg-white p-8 text-center text-sm text-zinc-500">
-            No products available right now.
-          </p>
+        {recentProducts.length === 0 ? (
+          <div className="rounded-2xl border border-dashed border-zinc-300 bg-white px-6 py-10 text-center shadow-2xs">
+            <p className="text-sm font-medium text-zinc-600">No products added yet</p>
+          </div>
         ) : (
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {products.map((product) => (
-              <ProductCard key={product.id} product={product} />
+          <div className="-mx-4 flex snap-x snap-mandatory gap-3.5 overflow-x-auto px-4 pb-3 sm:mx-0 sm:px-0">
+            {recentProducts.map((product) => (
+              <ProductCard key={product.id} product={product} compact />
             ))}
           </div>
         )}

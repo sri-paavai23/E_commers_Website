@@ -7,6 +7,7 @@ import {
   saveProductAction,
   type ActionFeedback,
 } from "@/app/admin/(panel)/actions";
+import { ImagePlaceholder } from "@/components/ImagePlaceholder";
 import { formatPrice } from "@/lib/format";
 import type { Category, Product } from "@/types/database";
 
@@ -36,14 +37,14 @@ export function ProductManager({
       <div>
         <h1 className="font-heading text-2xl font-bold text-zinc-900">Products</h1>
         <p className="text-sm text-zinc-500">
-          Add, edit, or delete products and upload product images.
+          Add, edit, activate/deactivate, set price and stock status, and upload photos.
         </p>
       </div>
 
       <form
         key={editing?.id ?? "new-product"}
         action={saveAction}
-        className="space-y-4 rounded-xl border border-zinc-200 bg-white p-5 shadow-xs"
+        className="space-y-4 rounded-2xl border border-zinc-200/80 bg-white p-5 shadow-xs"
       >
         <div className="flex items-center justify-between">
           <h2 className="font-heading text-lg font-semibold text-zinc-900">
@@ -53,7 +54,7 @@ export function ProductManager({
             <button
               type="button"
               onClick={() => setEditing(null)}
-              className="text-xs font-medium text-zinc-500 hover:text-zinc-900"
+              className="rounded-lg px-2.5 py-1 text-xs font-medium text-zinc-500 transition-colors hover:bg-zinc-100 hover:text-zinc-900"
             >
               Cancel edit
             </button>
@@ -63,17 +64,17 @@ export function ProductManager({
         <input type="hidden" name="id" value={editing?.id ?? ""} />
 
         {saveState.error ? (
-          <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
+          <p className="rounded-xl bg-red-50 px-3 py-2 text-sm text-red-700">
             {saveState.error}
           </p>
         ) : null}
         {saveState.success ? (
-          <p className="rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-700">
+          <p className="rounded-xl bg-emerald-50 px-3 py-2 text-sm text-emerald-700">
             {saveState.success}
           </p>
         ) : null}
         {deleteState.error ? (
-          <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
+          <p className="rounded-xl bg-red-50 px-3 py-2 text-sm text-red-700">
             {deleteState.error}
           </p>
         ) : null}
@@ -93,7 +94,7 @@ export function ProductManager({
               required
               defaultValue={editing?.name ?? ""}
               placeholder="Canvas Backpack"
-              className="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm"
+              className="w-full rounded-xl border border-zinc-300 px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none"
             />
           </div>
 
@@ -110,7 +111,7 @@ export function ProductManager({
               type="text"
               defaultValue={editing?.slug ?? ""}
               placeholder="canvas-backpack"
-              className="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm"
+              className="w-full rounded-xl border border-zinc-300 px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none"
             />
           </div>
 
@@ -126,7 +127,7 @@ export function ProductManager({
               name="categoryId"
               required
               defaultValue={editing?.category_id ?? categories[0]?.id ?? ""}
-              className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm"
+              className="w-full rounded-xl border border-zinc-300 bg-white px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none"
             >
               {categories.length === 0 ? (
                 <option value="">Create a category first</option>
@@ -156,7 +157,7 @@ export function ProductManager({
               required
               defaultValue={editing ? String(editing.price) : ""}
               placeholder="49.99"
-              className="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm"
+              className="w-full rounded-xl border border-zinc-300 px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none"
             />
           </div>
         </div>
@@ -173,25 +174,44 @@ export function ProductManager({
             name="description"
             rows={3}
             defaultValue={editing?.description ?? ""}
-            className="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm"
+            className="w-full rounded-xl border border-zinc-300 px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none"
           />
         </div>
 
         <div className="grid grid-cols-1 items-center gap-4 sm:grid-cols-2">
-          <div>
+          <div className="space-y-2">
             <label
               htmlFor="prod-image"
-              className="mb-1 block text-sm font-medium text-zinc-800"
+              className="block text-sm font-medium text-zinc-800"
             >
-              Product Image (JPG, PNG, WebP, max 5 MB)
+              {editing?.image_url
+                ? "Replace Photo (JPG, PNG, WebP, max 5 MB)"
+                : "Product Photo (JPG, PNG, WebP, max 5 MB)"}
             </label>
-            <input
-              id="prod-image"
-              name="image"
-              type="file"
-              accept="image/jpeg,image/png,image/webp"
-              className="block w-full text-sm text-zinc-600 file:mr-3 file:rounded-lg file:border-0 file:bg-zinc-100 file:px-3 file:py-1.5 file:text-xs file:font-medium"
-            />
+            <div className="flex items-center gap-3">
+              {editing ? (
+                <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-xl border border-zinc-200 bg-zinc-100">
+                  {editing.image_url ? (
+                    <Image
+                      src={editing.image_url}
+                      alt={editing.name}
+                      fill
+                      sizes="48px"
+                      className="object-cover"
+                    />
+                  ) : (
+                    <ImagePlaceholder compact />
+                  )}
+                </div>
+              ) : null}
+              <input
+                id="prod-image"
+                name="image"
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                className="block w-full text-sm text-zinc-600 file:mr-3 file:rounded-xl file:border-0 file:bg-zinc-100 file:px-3 file:py-1.5 file:text-xs file:font-medium hover:file:bg-zinc-200"
+              />
+            </div>
           </div>
 
           <div className="flex flex-wrap gap-5">
@@ -200,7 +220,7 @@ export function ProductManager({
                 type="checkbox"
                 name="inStock"
                 defaultChecked={editing ? editing.in_stock : true}
-                className="h-4 w-4 rounded border-zinc-300"
+                className="h-4 w-4 rounded border-zinc-300 accent-emerald-700"
               />
               In Stock
             </label>
@@ -209,9 +229,9 @@ export function ProductManager({
                 type="checkbox"
                 name="isActive"
                 defaultChecked={editing ? editing.is_active : true}
-                className="h-4 w-4 rounded border-zinc-300"
+                className="h-4 w-4 rounded border-zinc-300 accent-emerald-700"
               />
-              Visible on storefront
+              Active on storefront
             </label>
           </div>
         </div>
@@ -219,25 +239,25 @@ export function ProductManager({
         <button
           type="submit"
           disabled={isSaving || categories.length === 0}
-          className="rounded-lg bg-emerald-700 px-5 py-2 text-sm font-semibold text-white hover:bg-emerald-800 disabled:opacity-60"
+          className="rounded-xl bg-emerald-700 px-5 py-2.5 text-sm font-semibold text-white shadow-2xs transition-all duration-150 hover:bg-emerald-800 active:scale-[0.98] disabled:opacity-60"
         >
           {isSaving ? "Saving..." : editing ? "Save Changes" : "Create Product"}
         </button>
       </form>
 
-      <div className="divide-y divide-zinc-200 rounded-xl border border-zinc-200 bg-white">
+      <div className="divide-y divide-zinc-200 overflow-hidden rounded-2xl border border-zinc-200/80 bg-white shadow-xs">
         {products.length === 0 ? (
-          <p className="p-6 text-center text-sm text-zinc-500">
+          <p className="p-8 text-center text-sm text-zinc-500">
             No products created yet.
           </p>
         ) : (
           products.map((prod) => (
             <div
               key={prod.id}
-              className="flex flex-wrap items-center justify-between gap-4 p-4"
+              className="flex flex-wrap items-center justify-between gap-4 p-4 transition-colors hover:bg-zinc-50/60"
             >
               <div className="flex items-center gap-3">
-                <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-lg bg-zinc-100">
+                <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-xl bg-zinc-100">
                   {prod.image_url ? (
                     <Image
                       src={prod.image_url}
@@ -246,7 +266,9 @@ export function ProductManager({
                       sizes="48px"
                       className="object-cover"
                     />
-                  ) : null}
+                  ) : (
+                    <ImagePlaceholder compact />
+                  )}
                 </div>
                 <div>
                   <p className="font-medium text-zinc-900">{prod.name}</p>
@@ -254,7 +276,7 @@ export function ProductManager({
                     {formatPrice(Number(prod.price))} &middot;{" "}
                     {categoryMap.get(prod.category_id) ?? "Category"} &middot;{" "}
                     {prod.in_stock ? "In Stock" : "Out of Stock"} &middot;{" "}
-                    {prod.is_active ? "Active" : "Hidden"}
+                    {prod.is_active ? "Active" : "Inactive"}
                   </p>
                 </div>
               </div>
@@ -263,7 +285,7 @@ export function ProductManager({
                 <button
                   type="button"
                   onClick={() => setEditing(prod)}
-                  className="rounded-lg border border-zinc-300 px-3 py-1.5 text-xs font-medium text-zinc-800 hover:bg-zinc-50"
+                  className="rounded-xl border border-zinc-300 px-3 py-1.5 text-xs font-medium text-zinc-800 transition-all hover:bg-zinc-50 active:scale-[0.97]"
                 >
                   Edit
                 </button>
@@ -272,7 +294,7 @@ export function ProductManager({
                   <button
                     type="submit"
                     disabled={isDeleting}
-                    className="rounded-lg border border-red-200 px-3 py-1.5 text-xs font-medium text-red-700 hover:bg-red-50 disabled:opacity-50"
+                    className="rounded-xl border border-red-200 px-3 py-1.5 text-xs font-medium text-red-700 transition-all hover:bg-red-50 active:scale-[0.97] disabled:opacity-50"
                   >
                     Delete
                   </button>
